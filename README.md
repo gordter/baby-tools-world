@@ -53,7 +53,27 @@ Each app has its own `models.py`, `views.py`, `urls.py`, and `admin.py` files to
 
 ## Usage
 
-In this section you can read about the project a bit more in detail.
+### Using the shop
+
+Open `localhost:8000` once the application is running:
+
+- **Products**: browse all products or filter by category; each shows its average rating.
+- **Product page**: details, tags, comments and up to 8 related products from the same category.
+- **Ratings**: 1–5 stars with an optional comment. Guests can rate as often as they like; logged-in users have one rating per product, and submitting again updates it.
+
+### Admin interface
+
+Manage categories, products, tags and comments at `localhost:8000/admin/` with a superuser account (`python manage.py createsuperuser`).
+
+**Tags:**
+
+- **Create and edit** tags under *Products → Tags*. Each tag name must be unique.
+- **Assign** tags to a product in its edit form, using the *Tags* field. A product can have any number of tags, or none.
+- **Find** tags by searching by name or filtering by creation date. Sort the list by name, number of products or creation date.
+- **Filter products by tag** in the product list, which also shows each product's tags.
+
+> [!WARNING]
+> A category can't be deleted while products still belong to it. Move or delete its products first.
 
 ### Configuration
 

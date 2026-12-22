@@ -39,6 +39,21 @@
           {% endif %}
         {% endwith %}
 
+        <div class="mb-3">
+          <strong>Product-Tags</strong>
+          {% if tags %}
+            <div class="product-tags mt-2 mb-3">
+              {% for tag in tags %}
+                  <span class="tag">
+                    {{ tag.name }}
+                  </span>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="mb-3 text-muted">No tags available</div>
+          {% endif %}
+        </div>
+
         <div class="btn btn-primary btn-center mt-auto">Buy now</div>
       </div>
 
@@ -122,6 +137,15 @@
               border: 1px solid #e3e6e8;
               border-radius: .35rem;
               padding: .65rem .75rem .25rem;
+            }
+
+            .product-tags .tag {
+              display: inline-block;
+              padding: 5px 12px;
+              background-color: #e9ecef;
+              color: #333;
+              border-radius: 20px;
+              font-size: 0.85rem;
             }
           </style>
 
