@@ -200,3 +200,34 @@ In order to overwrite predefined environment configuration in the app, you can s
 ```bash
 docker run --rm -it -p 8000:8000 --env-file .env baby-tools-world:local
 ```
+
+#### Run the container on a vserver
+
+- Copy / configure environment variables
+
+  -
+    ```bash
+    cp example.env src/.env
+    ```
+
+- Add IP address to `ALLOWED_HOSTS`.
+
+- Run the container in detached mode (in the background), without removing it after it stops
+
+    ```bash
+    docker run -d -p 8000:8000 baby-tools-world:local
+    ```
+
+- Acess the container with:
+
+    ```bash
+    docker ps # Get Container-ID
+    docker exec -it <Container-ID> sh
+    ```
+
+- Run
+
+    ```bash
+    python manage.py seed_db # Populate data
+    python manage.py createsuperuser # Create Admin
+    ```
