@@ -1,5 +1,5 @@
 from decimal import Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -7,7 +7,7 @@ from django.db import models
 
 if TYPE_CHECKING:
     # only for the type checker (from django-stubs); not imported at runtime
-    from django.db.models.fields.related_descriptors import RelatedManager
+    from django.db.models.fields.related_descriptors import ManyRelatedManager, RelatedManager
 
 
 # Create your models here.
@@ -90,6 +90,10 @@ class Comment(models.Model):
 # New Tag model
 class Tag(models.Model):
     """A keyword that can be attached to any number of products."""
+
+    # reverse relation, created by Product.tags (related_name="products");
+    # declared here only so type checkers know it, not a database field
+    products: "ManyRelatedManager[Product, Any]"
 
     name = models.CharField(max_length=50, unique=True, null=False, blank=False)
     created_at = models.DateTimeField(auto_now_add=True)
