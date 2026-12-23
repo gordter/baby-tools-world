@@ -8,7 +8,7 @@ The project was developed for educational purposes only and therefore has no cla
 
 ## Prerequisites
 
-In order to seamlessly interact with the repository and the software it contains you need to following tools preinstalled:
+In order to seamlessly interact with the repository and the software it contains you need the following tools preinstalled:
 
 - Python Interpreter
 - OCI-Compliant Container Engine (e.g. podman, docker, etc.)
@@ -19,7 +19,7 @@ In order to seamlessly interact with the repository and the software it contains
 In order to quickly get started with the project follow these steps:
 
 1. clone the repository
-1. nagivate to the repository
+1. navigate to the repository
 1. (optional) create a virtual environment with `python -m venv my-venv`
     1. activate the virtual environment:
         - on Windows run: `my-venv/Scripts/activate`
@@ -81,7 +81,7 @@ To configure the project, follow these steps:
 
 1. Copy the example environment file to the `src` directory: `cp example.env src/.env`.
     - the file needs to be stored next to the manage.py file in order to function properly.
-    Other locations might also work but there is no guarantuee, and in last consequence you will need to update to project correspondingly.
+    Other locations might also work but there is no guarantee, and in the last consequence you will need to update the project correspondingly.
 2. Open your `src/.env` and set the required environment variables:
     - `ALLOWED_HOSTS`: provide a list of comma-separated values for the allowed host configuration => Defaults to `'localhost, 127.0.0.1, 0.0.0.0'`
     - `DEBUG`: Set to `True` for development or `False` for production. Defaults to `True`
@@ -128,7 +128,7 @@ baby-tool-world/src/products
 └───tests <-- this is the module
       ├───__init__.py
       ├───test_category_model.py <-- this is a test file
-      └───test_category_model.py <-- this is a test file too
+      └───test_product_model.py <-- this is a test file too
 ```
 
 #### Running tests
@@ -163,7 +163,7 @@ This section will guide you through the process of providing an initial seed to 
 
 To initially seed the application you can run the management command `seed_db` to fill the database with some categories and testing products.
 
-In order to run that comand go the the directory, where your `manage.py` file is stored and run the following command:
+In order to run that command go to the directory, where your `manage.py` file is stored and run the following command:
 
 ```bash
 python manage.py seed_db
@@ -203,31 +203,28 @@ docker run --rm -it -p 8000:8000 --env-file .env baby-tools-world:local
 
 #### Run the container on a vserver
 
-- Copy / configure environment variables
+1. Copy the example environment file and add the IP address of the vserver to `ALLOWED_HOSTS` in `src/.env`:
 
-  -
     ```bash
     cp example.env src/.env
     ```
 
-- Add IP address to `ALLOWED_HOSTS`.
-
-- Run the container in detached mode (in the background), without removing it after it stops
+2. Run the container in detached mode (in the background) with this file; unlike above, the container isn't removed when it stops:
 
     ```bash
-    docker run -d -p 8000:8000 baby-tools-world:local
+    docker run -d -p 8000:8000 --env-file src/.env baby-tools-world:local
     ```
 
-- Acess the container with:
+3. Open a shell in the running container:
 
     ```bash
-    docker ps # Get Container-ID
-    docker exec -it <Container-ID> sh
+    docker ps                         # get the container ID
+    docker exec -it <container-id> sh
     ```
 
-- Run
+4. Inside the container, fill the database with sample data and create a superuser:
 
     ```bash
-    python manage.py seed_db # Populate data
-    python manage.py createsuperuser # Create Admin
+    python manage.py seed_db          # populate sample data
+    python manage.py createsuperuser  # create an admin account
     ```
