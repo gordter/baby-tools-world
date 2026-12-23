@@ -198,4 +198,3 @@ class ProductTestCase(TestCase):
         product.delete()
         self.assertEqual(Tag.objects.count(), 1)
         self.assertEqual(tag.products.count(), 0)
-        
