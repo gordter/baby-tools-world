@@ -6,6 +6,29 @@ The project was developed for educational purposes only and therefore has no cla
 > [!NOTE]
 > This project assumes you already know the python programming language
 
+## Table of Contents
+
+- [Baby Tools World](#baby-tools-world)
+  - [Table of Contents](#table-of-contents)
+  - [Prerequisites](#prerequisites)
+  - [Quickstart](#quickstart)
+  - [Project Structure](#project-structure)
+    - [Apps Overview](#apps-overview)
+  - [Usage](#usage)
+    - [Using the shop](#using-the-shop)
+    - [Admin interface](#admin-interface)
+    - [Configuration](#configuration)
+    - [Running the linting tools](#running-the-linting-tools)
+      - [When to run this](#when-to-run-this)
+    - [Testing](#testing)
+      - [Running tests](#running-tests)
+    - [Running with a WSGI Server](#running-with-a-wsgi-server)
+    - [Seeding the application with data](#seeding-the-application-with-data)
+    - [Containerization](#containerization)
+      - [Build an image](#build-an-image)
+      - [Run a container](#run-a-container)
+      - [Run the container on a vserver](#run-the-container-on-a-vserver)
+
 ## Prerequisites
 
 In order to seamlessly interact with the repository and the software it contains you need the following tools preinstalled:
