@@ -6,9 +6,32 @@ The project was developed for educational purposes only and therefore has no cla
 > [!NOTE]
 > This project assumes you already know the python programming language
 
+## Table of Contents
+
+- [Baby Tools World](#baby-tools-world)
+  - [Table of Contents](#table-of-contents)
+  - [Prerequisites](#prerequisites)
+  - [Quickstart](#quickstart)
+  - [Project Structure](#project-structure)
+    - [Apps Overview](#apps-overview)
+  - [Usage](#usage)
+    - [Using the shop](#using-the-shop)
+    - [Admin interface](#admin-interface)
+    - [Configuration](#configuration)
+    - [Running the linting tools](#running-the-linting-tools)
+      - [When to run this](#when-to-run-this)
+    - [Testing](#testing)
+      - [Running tests](#running-tests)
+    - [Running with a WSGI Server](#running-with-a-wsgi-server)
+    - [Seeding the application with data](#seeding-the-application-with-data)
+    - [Containerization](#containerization)
+      - [Build an image](#build-an-image)
+      - [Run a container](#run-a-container)
+      - [Run the container on a vserver](#run-the-container-on-a-vserver)
+
 ## Prerequisites
 
-In order to seamlessly interact with the repository and the software it contains you need to following tools preinstalled:
+In order to seamlessly interact with the repository and the software it contains you need the following tools preinstalled:
 
 - Python Interpreter
 - OCI-Compliant Container Engine (e.g. podman, docker, etc.)
@@ -19,7 +42,7 @@ In order to seamlessly interact with the repository and the software it contains
 In order to quickly get started with the project follow these steps:
 
 1. clone the repository
-1. nagivate to the repository
+1. navigate to the repository
 1. (optional) create a virtual environment with `python -m venv my-venv`
     1. activate the virtual environment:
         - on Windows run: `my-venv/Scripts/activate`
@@ -53,7 +76,27 @@ Each app has its own `models.py`, `views.py`, `urls.py`, and `admin.py` files to
 
 ## Usage
 
-In this section you can read about the project a bit more in detail.
+### Using the shop
+
+Open `localhost:8000` once the application is running:
+
+- **Products**: browse all products or filter by category; each shows its average rating.
+- **Product page**: details, tags, comments and up to 8 related products from the same category.
+- **Ratings**: 1–5 stars with an optional comment. Guests can rate as often as they like; logged-in users have one rating per product, and submitting again updates it.
+
+### Admin interface
+
+Manage categories, products, tags and comments at `localhost:8000/admin/` with a superuser account (`python manage.py createsuperuser`).
+
+**Tags:**
+
+- **Create and edit** tags under *Products → Tags*. Each tag name must be unique.
+- **Assign** tags to a product in its edit form, using the *Tags* field. A product can have any number of tags, or none.
+- **Find** tags by searching by name or filtering by creation date. Sort the list by name, number of products or creation date.
+- **Filter products by tag** in the product list, which also shows each product's tags.
+
+> [!WARNING]
+> A category can't be deleted while products still belong to it. Move or delete its products first.
 
 ### Configuration
 
@@ -61,7 +104,7 @@ To configure the project, follow these steps:
 
 1. Copy the example environment file to the `src` directory: `cp example.env src/.env`.
     - the file needs to be stored next to the manage.py file in order to function properly.
-    Other locations might also work but there is no guarantuee, and in last consequence you will need to update to project correspondingly.
+    Other locations might also work but there is no guarantee, and in the last consequence you will need to update the project correspondingly.
 2. Open your `src/.env` and set the required environment variables:
     - `ALLOWED_HOSTS`: provide a list of comma-separated values for the allowed host configuration => Defaults to `'localhost, 127.0.0.1, 0.0.0.0'`
     - `DEBUG`: Set to `True` for development or `False` for production. Defaults to `True`
@@ -108,7 +151,7 @@ baby-tool-world/src/products
 └───tests <-- this is the module
       ├───__init__.py
       ├───test_category_model.py <-- this is a test file
-      └───test_category_model.py <-- this is a test file too
+      └───test_product_model.py <-- this is a test file too
 ```
 
 #### Running tests
@@ -143,7 +186,7 @@ This section will guide you through the process of providing an initial seed to 
 
 To initially seed the application you can run the management command `seed_db` to fill the database with some categories and testing products.
 
-In order to run that comand go the the directory, where your `manage.py` file is stored and run the following command:
+In order to run that command go to the directory, where your `manage.py` file is stored and run the following command:
 
 ```bash
 python manage.py seed_db
@@ -180,3 +223,31 @@ In order to overwrite predefined environment configuration in the app, you can s
 ```bash
 docker run --rm -it -p 8000:8000 --env-file .env baby-tools-world:local
 ```
+
+#### Run the container on a vserver
+
+1. Copy the example environment file and add the IP address of the vserver to `ALLOWED_HOSTS` in `src/.env`:
+
+    ```bash
+    cp example.env src/.env
+    ```
+
+2. Run the container in detached mode (in the background) with this file; unlike above, the container isn't removed when it stops:
+
+    ```bash
+    docker run -d -p 8000:8000 --env-file src/.env baby-tools-world:local
+    ```
+
+3. Open a shell in the running container:
+
+    ```bash
+    docker ps                         # get the container ID
+    docker exec -it <container-id> sh
+    ```
+
+4. Inside the container, fill the database with sample data and create a superuser:
+
+    ```bash
+    python manage.py seed_db          # populate sample data
+    python manage.py createsuperuser  # create an admin account
+    ```

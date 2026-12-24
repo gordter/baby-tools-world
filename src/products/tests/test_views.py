@@ -39,17 +39,18 @@ class ProductViewAndCommentFormTests(TestCase):
         self.assertIn("form", resp.context)
         self.assertIn("comments", resp.context)
 
-    def test_authenticated_user_form_prefilled_with_existing_comment(self):
-        # existing comment
-        Comment.objects.create(product=self.product, user=self.user, rating=3, text="Existing")
+    def test_form_cleared_after_successful_submission(self):
         self.client.login(username="tester", password="pass1234")
         url = reverse("product_detail", args=[self.category.slug, self.product.pk])
-        resp = self.client.get(url)
-        self.assertEqual(resp.status_code, 200)
+        resp = self.client.post(url, {"rating": 4, "text": "Great"}, follow=True)
+        # redirected back to the product page (Post/Redirect/Get)
+        self.assertRedirects(resp, url)
+        self.assertTrue(Comment.objects.filter(product=self.product, user=self.user, rating=4).exists())
+        # the form on the page after the redirect is unbound and empty
         form = resp.context["form"]
-        # initial data should reflect existing comment
-        self.assertEqual(form.initial.get("rating"), 3)
-        self.assertEqual(form.initial.get("text"), "Existing")
+        self.assertFalse(form.is_bound)
+        self.assertIsNone(form.initial.get("rating"))
+        self.assertIsNone(form.initial.get("text"))
 
     # -------- Authenticated user comment flow (create/upsert) --------
     def test_authenticated_user_create_comment(self):

@@ -1,8 +1,13 @@
 from decimal import Decimal
+from typing import TYPE_CHECKING, Any
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+
+if TYPE_CHECKING:
+    # only for the type checker (from django-stubs); not imported at runtime
+    from django.db.models.fields.related_descriptors import ManyRelatedManager, RelatedManager
 
 
 # Create your models here.
@@ -24,11 +29,19 @@ class Category(models.Model):
 
 class Product(models.Model):
 
+    # reverse relation, created by Comment.product (related_name="comments");
+    # declared here only so type checkers know it, not a database field
+    comments: "RelatedManager[Comment]"
+
     category = models.ForeignKey(Category, null=True, on_delete=models.DO_NOTHING)
     description = models.TextField(max_length=250, null=True, blank=True)
     image = models.ImageField(upload_to="imgs/products/", null=True, blank=True)
     name = models.CharField(max_length=80, blank=False, null=False)
     price = models.DecimalField(max_digits=6, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))])
+
+    # String reference, because Tag Class is defined later
+    # Related name is "products" here, so that we can make queries like `tag.products.all()`
+    tags = models.ManyToManyField("Tag", blank=True, related_name="products")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -72,3 +85,28 @@ class Comment(models.Model):
     def __str__(self):
         who = self.user.username if self.user else (self.guest_name or "Guest")
         return f"{who} - {self.rating}★"
+
+
+# New Tag model
+class Tag(models.Model):
+    """A keyword that can be attached to any number of products."""
+
+    # reverse relation, created by Product.tags (related_name="products");
+    # declared here only so type checkers know it, not a database field
+    products: "ManyRelatedManager[Product, Any]"
+
+    name = models.CharField(max_length=50, unique=True, null=False, blank=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        """Return the tag's name as its readable representation.
+
+        Returns:
+            str: The name of the tag.
+        """
+        return self.name
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name_plural = "Tags"

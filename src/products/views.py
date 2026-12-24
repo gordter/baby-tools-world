@@ -1,9 +1,9 @@
 from django.contrib import messages
-from django.db.models import Avg, Count
+from django.db.models import Avg, Count, QuerySet
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import CommentForm
-from .models import Category, Comment, Product
+from .models import Category, Comment, Product, Tag
 
 
 def product_list(request, category_slug=None):
@@ -18,9 +18,9 @@ def product_list(request, category_slug=None):
 
 def product_detail(request, category_slug, pk):
     product = get_object_or_404(
-        Product.objects.select_related("category").annotate(
-            avg_rating=Avg("comments__rating"), total_ratings=Count("comments")
-        ),
+        Product.objects.select_related("category")
+        .prefetch_related("tags")  # in order to load the data efficiently, because of the "ManyToMany" relation
+        .annotate(avg_rating=Avg("comments__rating"), total_ratings=Count("comments")),
         pk=pk,
         category__slug=category_slug,
     )
@@ -33,6 +33,7 @@ def product_detail(request, category_slug, pk):
     )
 
     comments = product.comments.select_related("user").order_by("-created_at")
+    tags: QuerySet[Tag] = product.tags.order_by("-created_at")  # Context-Variable
 
     if request.method == "POST":
         form = CommentForm(request.POST, initial={"user": request.user if request.user.is_authenticated else None})
@@ -57,18 +58,16 @@ def product_detail(request, category_slug, pk):
                 comment.save()
                 messages.success(request, "Thank you for your rating.")
 
+            # Clear comment text & rating
+
             return redirect("product_detail", category_slug=category_slug, pk=product.pk)
     else:
-        # Pre-fill form for authenticated user with existing comment (if any)
-        initial = {}
-        if request.user.is_authenticated:
-            existing = product.comments.filter(user=request.user).first()
-            if existing:
-                initial = {"rating": existing.rating, "text": existing.text}
-        form = CommentForm(initial=initial)
+        # Empty form on every GET, also right after a rating was submitted;
+        # a logged-in user's next submit still updates their existing comment
+        form = CommentForm()
 
     return render(
         request,
         "product.html",
-        {"product": product, "comments": comments, "related_products": related_products, "form": form},
+        {"product": product, "comments": comments, "tags": tags, "related_products": related_products, "form": form},
     )
